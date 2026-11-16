@@ -10,4 +10,14 @@ urlpatterns = [
     views.update_report_status,
     name='update_report_status'
     ),
+    path(
+        'admin-dashboard/',
+        views.admin_dashboard,
+        name='admin_dashboard'
+    ),
+    path(
+        'admin-dashboard/report/<int:report_id>/',
+        views.report_details,
+        name='report_details'
+    ),
 ]

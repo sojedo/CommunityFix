@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CommunityFix Admin Dashboard</title>
+</head>
+<body>
+
+    <h1>CommunityFix Administrator Dashboard</h1>
+
+    <h2>Report Overview</h2>
+    <hr>
+    <h3>Filter by Status</h3>
+
+    <a href="{% url 'admin_dashboard' %}">All Reports</a> |
+
+    <a href="?status=submitted">Submitted</a> |
+
+    <a href="?status=under_review">Under Review</a> |
+
+    <a href="?status=assigned">Assigned</a> |
+
+    <a href="?status=in_progress">In Progress</a> |
+
+    <a href="?status=pending_verification">Pending Verification</a> |
+
+    <a href="?status=resolved">Resolved</a> |
+
+    <a href="?status=rejected">Rejected</a>
+
+<h2>All Community Reports</h2>
+
+<table border="1" cellpadding="10">
+
+    <thead>
+        <tr>
+            <th>Title</th>
+            <th>Category</th>
+            <th>Location</th>
+            <th>Reporter</th>
+            <th>Assigned Officer</th>
+            <th>Status</th>
+            <th>Date Reported</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for report in reports %}
+            <tr>
+                <td>{{ report.title }}</td>
+                <td>{{ report.category }}</td>
+                <td>{{ report.location }}</td>
+                <td>{{ report.reporter.username }}</td>
+                <td>
+                    {{ report.assigned_officer|default:"Not assigned" }}
+                </td>
+                <td>{{ report.get_status_display }}</td>
+                <td>{{ report.date_reported }}</td>
+                <td>
+                    <a href="{% url 'report_details' report.id %}">
+                        View Details
+                    </a>
+                </td>
+            </tr>
+
+        {% empty %}
+            <tr>
+                <td colspan="8">No reports available.</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+
+</table>
+
+    <p>Total Reports: {{ total_reports }}</p>
+
+    <p>Submitted Reports: {{ submitted_reports }}</p>
+
+    <p>Pending Verification: {{ pending_verification }}</p>
+
+    <p>Resolved Reports: {{ resolved_reports }}</p>
+
+</body>
+</html>

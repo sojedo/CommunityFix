@@ -99,3 +99,19 @@ class ReportAdmin(admin.ModelAdmin):
     list_filter = ('status', 'category')
 
     search_fields = ('title', 'description', 'location')
+
+    def save_model(self, request, obj, form, change):
+        old_status = None
+
+        if change:
+            old_report = Report.objects.get(pk=obj.pk)
+            old_status = old_report.status
+
+        super().save_model(request, obj, form, change)
+
+        if old_status != obj.status:
+            ReportUpdate.objects.create(
+                report=obj,
+                status=obj.status,
+                changed_by=request.user
+            )

@@ -28,8 +28,8 @@
     {% if report.status == 'in_progress' %}
         <form method="post" action="{% url 'update_report_status' report.id %}">
             {% csrf_token %}
-            <button type="submit">Mark Resolved</button>
-        </form>
+            <button type="submit">Submit for Verification</button>    
+         </form>
     {% endif %} 
 
         <p>Date: {{ report.date_reported }}</p>

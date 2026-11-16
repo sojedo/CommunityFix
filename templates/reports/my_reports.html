@@ -39,6 +39,17 @@
 {% endif %}
     <p>Date: {{ report.date_reported }}</p>
 
+    <h3>Status History</h3>
+
+{% for update in report.updates.all %}
+    <p>
+        {{ update.get_status_display }}
+        — Changed by: {{ update.changed_by.username }}
+        — {{ update.created_at }}
+    </p>
+{% empty %}
+    <p>No status history available.</p>
+{% endfor %}
 {% empty %}
 
     <p>You have not submitted any reports yet.</p>

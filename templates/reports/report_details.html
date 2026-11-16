@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Report Details</title>
+</head>
+<body>
+
+    <h1>Report Details</h1>
+
+    <h2>{{ report.title }}</h2>
+
+    <p>Description: {{ report.description }}</p>
+
+    <p>Category: {{ report.category }}</p>
+
+    <p>Location: {{ report.location }}</p>
+
+    <p>Reporter: {{ report.reporter.username }}</p>
+
+    <p>Email: {{ report.reporter.email }}</p>
+
+    <p>Assigned Officer:
+        {{ report.assigned_officer|default:"Not assigned" }}
+    </p>
+
+    <p>Status: {{ report.get_status_display }}</p>
+
+    <p>Date Reported: {{ report.date_reported }}</p>
+
+    {% if report.image %}
+        <h3>Uploaded Image</h3>
+        <img src="{{ report.image.url }}" width="400">
+    {% endif %}
+
+    {% if report.rejection_reason %}
+        <p>Rejection Reason: {{ report.rejection_reason }}</p>
+    {% endif %}
+
+    <h2>Status History</h2>
+
+    {% for update in report.updates.all %}
+        <p>
+            {{ update.get_status_display }}
+            — {{ update.changed_by.username }}
+            — {{ update.created_at }}
+        </p>
+    {% empty %}
+        <p>No status history available.</p>
+    {% endfor %}
+
+    <a href="{% url 'admin_dashboard' %}">
+        Back to Dashboard
+    </a>
+
+</body>
+</html>
