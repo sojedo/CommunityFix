@@ -24,7 +24,35 @@
     </p>
 
     <p>Status: {{ report.get_status_display }}</p>
+    {% if report.status == 'under_review' %}
 
+        <h2>Assign Field Officer</h2>
+
+        <form method="post">
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <button type="submit">Assign Officer</button>
+        </form>
+
+    {% endif %}
+
+    {% if report.status == 'under_review' %}
+
+        <h2>Reject Report</h2>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <input type="hidden" name="action" value="reject">
+
+            {{ reject_form.as_p }}
+
+            <button type="submit">Reject Report</button>
+        </form>
+
+    {% endif %}
     <p>Date Reported: {{ report.date_reported }}</p>
 
     {% if report.image %}

@@ -1,5 +1,5 @@
 from django.shortcuts import redirect, render, get_object_or_404
-from .forms import ReportForm
+from .forms import ReportForm, AssignOfficerForm, RejectReportForm, VerificationForm
 from .models import Report, ReportUpdate
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
@@ -138,9 +138,80 @@ def report_details(request, report_id):
         ),
         id=report_id
     )
+    verification_form = VerificationForm()
 
+    if request.method == 'POST':
+
+        action = request.POST.get('action')
+
+        if action == 'assign':
+            form = AssignOfficerForm(request.POST, instance=report)
+
+            if form.is_valid():
+
+                if report.status != 'under_review':
+                    form.add_error(
+                        'assigned_officer',
+                        'Only reports under review can be assigned.'
+                    )
+
+                else:
+                    report = form.save(commit=False)
+                    report.status = 'assigned'
+                    report.save()
+
+                    ReportUpdate.objects.create(
+                        report=report,
+                        status='assigned',
+                        changed_by=request.user
+                    )
+
+                    return redirect(
+                        'report_details',
+                        report_id=report.id
+                    )
+
+        elif action == 'reject':
+            form = RejectReportForm(request.POST, instance=report)
+
+            if form.is_valid():
+
+                if report.status != 'under_review':
+                    form.add_error(
+                        'rejection_reason',
+                        'Only reports under review can be rejected.'
+                    )
+
+                else:
+                    report = form.save(commit=False)
+                    report.status = 'rejected'
+                    report.save()
+
+                    ReportUpdate.objects.create(
+                        report=report,
+                        status='rejected',
+                        changed_by=request.user
+                    )
+
+                    return redirect(
+                        'report_details',
+                        report_id=report.id
+                    )
+
+    else:
+        form = AssignOfficerForm(instance=report)
+        reject_form = RejectReportForm(instance=report)
+        
+        if request.method == 'POST':
+            action = request.POST.get('action')
+    
     return render(
         request,
         'reports/report_details.html',
-        {'report': report}
+        {
+            'report': report,
+            'form': form,
+            'reject_form': reject_form,
+            'verification_form': verification_form,
+        }
     )
