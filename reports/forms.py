@@ -49,7 +49,27 @@ class VerificationForm(forms.Form):
         ('return', 'Request Further Work'),
     ]
 
-    action = forms.ChoiceField(
+    verification_choice = forms.ChoiceField(
         choices=ACTION_CHOICES,
         widget=forms.RadioSelect
     )
+
+    comment = forms.CharField(
+        required=False,
+        widget=forms.Textarea(attrs={'rows': 3}),
+        label='Reason for requesting further work'
+    )
+
+    def clean(self):
+        cleaned_data = super().clean()
+
+        choice = cleaned_data.get('verification_choice')
+        comment = cleaned_data.get('comment', '').strip()
+
+        if choice == 'return' and not comment:
+            self.add_error(
+                'comment',
+                'Please explain what further work is required.'
+            )
+
+        return cleaned_data

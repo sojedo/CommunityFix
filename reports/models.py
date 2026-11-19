@@ -89,3 +89,8 @@ class ReportUpdate(models.Model):
 
     def __str__(self):
         return f'{self.report.title} - {self.get_status_display()}'
+
+    comment = models.TextField(
+        blank=True,
+        default=''
+    )

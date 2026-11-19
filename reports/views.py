@@ -138,6 +138,8 @@ def report_details(request, report_id):
         ),
         id=report_id
     )
+    form = AssignOfficerForm(instance=report)
+    reject_form = RejectReportForm(instance=report)
     verification_form = VerificationForm()
 
     if request.method == 'POST':
@@ -197,14 +199,49 @@ def report_details(request, report_id):
                         'report_details',
                         report_id=report.id
                     )
+        elif action == 'verify':
+            print("VERIFICATION POST:", request.POST)
+            verification_form = VerificationForm(request.POST)
+            
+            print("POST DATA:", request.POST)
+            print("FORM VALID:", verification_form.is_valid())
+            print("FORM ERRORS:", verification_form.errors)
+
+            if verification_form.is_valid():
+
+                if report.status != 'pending_verification':
+                    verification_form.add_error(
+                        'verification_choice',
+                        'Only reports pending verification can be reviewed.'
+                    )
+
+                else:
+                    selected_action = verification_form.cleaned_data['verification_choice']
+                    comment = verification_form.cleaned_data.get('comment', '').strip()
+                    if selected_action == 'resolve':
+                        report.status = 'resolved'
+
+                    elif selected_action == 'return':
+                        report.status = 'in_progress'
+
+                    report.save()
+
+                    ReportUpdate.objects.create(
+                        report=report,
+                        status=report.status,
+                        changed_by=request.user,
+                        comment=comment
+                    )
+
+                    return redirect(
+                        'report_details',
+                        report_id=report.id
+                    )
 
     else:
         form = AssignOfficerForm(instance=report)
         reject_form = RejectReportForm(instance=report)
         
-        if request.method == 'POST':
-            action = request.POST.get('action')
-    
     return render(
         request,
         'reports/report_details.html',

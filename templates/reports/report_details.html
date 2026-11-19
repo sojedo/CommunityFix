@@ -40,11 +40,21 @@
 
     {% if report.status == 'under_review' %}
 
+        <h2>Assign Field Officer</h2>
+
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="assign">
+
+            {{ form.as_p }}
+
+            <button type="submit">Assign Officer</button>
+        </form>
+
         <h2>Reject Report</h2>
 
         <form method="post">
             {% csrf_token %}
-
             <input type="hidden" name="action" value="reject">
 
             {{ reject_form.as_p }}
@@ -53,6 +63,24 @@
         </form>
 
     {% endif %}
+
+
+    {% if report.status == 'pending_verification' %}
+
+        <h2>Verify Resolution</h2>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <input type="hidden" name="action" value="verify">
+
+            {{ verification_form.as_p }}
+
+            <button type="submit">Submit Verification</button>
+        </form>
+
+    {% endif %}
+
     <p>Date Reported: {{ report.date_reported }}</p>
 
     {% if report.image %}
@@ -67,11 +95,20 @@
     <h2>Status History</h2>
 
     {% for update in report.updates.all %}
-        <p>
-            {{ update.get_status_display }}
-            — {{ update.changed_by.username }}
-            — {{ update.created_at }}
-        </p>
+        <div>
+            <p>
+                <strong>{{ update.get_status_display }}</strong>
+                — {{ update.changed_by.username }}
+                — {{ update.created_at }}
+            </p>
+
+            {% if update.comment %}
+                <p>
+                    <strong>Administrator's Comment:</strong>
+                    {{ update.comment }}
+                </p>
+            {% endif %}
+        </div>
     {% empty %}
         <p>No status history available.</p>
     {% endfor %}
