@@ -13,6 +13,22 @@
     <p>Category: {{ report.category }}</p>
     <p>Location: {{ report.location }}</p>
     <p>Status: {{ report.get_status_display }}</p>
+    {% if report.commented_updates %}
+    {% with latest_comment=report.commented_updates.0 %}
+            <p>
+                <strong>Administrator's Comment:</strong>
+                {{ latest_comment.comment }}
+            </p>
+        {% endwith %}
+    {% endif %}
+    {% if report.status == 'in_progress' and report.commented_updates %}
+        {% if report.commented_updates.0.status == 'in_progress' %}
+            <p>
+                <strong>⚠ Action Required:</strong>
+                Please review the administrator's comment.
+            </p>
+        {% endif %}
+    {% endif %}
 {% if report.status == 'submitted' %}
     <p>Progress: Report submitted</p>
 

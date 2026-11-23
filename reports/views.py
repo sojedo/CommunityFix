@@ -1,10 +1,11 @@
 from django.shortcuts import redirect, render, get_object_or_404
 from .forms import ReportForm, AssignOfficerForm, RejectReportForm, VerificationForm
-from .models import Report, ReportUpdate
+from .models import Report, ReportUpdate, Notification
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 from django.db.models import Count
 from accounts.decorators import admin_required
+from django.db.models import Count, Prefetch
 
 @login_required
 def submit_report(request):
@@ -37,13 +38,23 @@ def submit_report(request):
 
 @login_required
 def my_reports(request):
-    reports = request.user.reports.all()
-    
+    reports = request.user.reports.prefetch_related(
+        Prefetch(
+            'updates',
+            queryset=ReportUpdate.objects.filter(
+                comment__isnull=False
+            ).exclude(
+                comment=''
+            ).order_by('-created_at'),
+            to_attr='commented_updates'
+        )
+    )
+
     return render(
-    request,
-    'reports/my_reports.html',
-    {'reports': reports}
-)
+        request,
+        'reports/my_reports.html',
+        {'reports': reports}
+    )
 
 @login_required
 def officer_reports(request):
@@ -145,6 +156,7 @@ def report_details(request, report_id):
     if request.method == 'POST':
 
         action = request.POST.get('action')
+        print("POST ACTION:", action)
 
         if action == 'assign':
             form = AssignOfficerForm(request.POST, instance=report)
@@ -161,13 +173,19 @@ def report_details(request, report_id):
                     report = form.save(commit=False)
                     report.status = 'assigned'
                     report.save()
+                    print("ASSIGNMENT BRANCH REACHED")
+                    Notification.objects.create(
+                        recipient=report.reporter,
+                        report=report,
+                        message=f'Your report "{report.title}" has been assigned to a Field Officer.'
+                    )
 
                     ReportUpdate.objects.create(
                         report=report,
                         status='assigned',
                         changed_by=request.user
                     )
-
+                    print("NOTIFICATION CREATED")
                     return redirect(
                         'report_details',
                         report_id=report.id
@@ -251,4 +269,16 @@ def report_details(request, report_id):
             'reject_form': reject_form,
             'verification_form': verification_form,
         }
+    )
+
+@login_required
+def notifications(request):
+    user_notifications = Notification.objects.filter(
+        recipient=request.user
+    )
+
+    return render(
+        request,
+        'reports/notifications.html',
+        {'notifications': user_notifications}
     )

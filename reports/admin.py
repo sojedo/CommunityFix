@@ -1,7 +1,8 @@
 from django.contrib import admin
-from .models import Category, Report, ReportUpdate
+from .models import Category, Report, ReportUpdate, Notification
 from django import forms
 from django.contrib.auth import get_user_model
+
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
@@ -115,3 +116,22 @@ class ReportAdmin(admin.ModelAdmin):
                 status=obj.status,
                 changed_by=request.user
             )
+
+@admin.register(Notification)
+class NotificationAdmin(admin.ModelAdmin):
+
+    list_display = (
+        'recipient',
+        'report',
+        'message',
+        'is_read',
+        'created_at',
+    )
+
+    list_filter = ('is_read', 'created_at')
+
+    search_fields = (
+        'recipient__username',
+        'message',
+        'report__title',
+    )

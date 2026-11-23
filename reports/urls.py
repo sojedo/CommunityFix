@@ -20,4 +20,9 @@ urlpatterns = [
         views.report_details,
         name='report_details'
     ),
+    path(
+        'notifications/',
+        views.notifications,
+        name='notifications'
+    ),
 ]

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Notifications</title>
+</head>
+<body>
+
+    <h1>My Notifications</h1>
+
+    {% for notification in notifications %}
+        <div>
+            <p>{{ notification.message }}</p>
+            <p>Report: {{ notification.report.title }}</p>
+            <p>Date: {{ notification.created_at }}</p>
+
+            {% if notification.is_read %}
+                <p>Read</p>
+            {% else %}
+                <p>Unread</p>
+            {% endif %}
+        </div>
+        <hr>
+    {% empty %}
+        <p>You have no notifications.</p>
+    {% endfor %}
+
+</body>
+</html>
