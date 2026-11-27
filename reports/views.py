@@ -207,6 +207,12 @@ def report_details(request, report_id):
                     report.status = 'rejected'
                     report.save()
 
+                    Notification.objects.create(
+                        recipient=report.reporter,
+                        report=report,
+                        message=f'Your report "{report.title}" has been rejected. Reason: {report.rejection_reason}'
+                    )
+
                     ReportUpdate.objects.create(
                         report=report,
                         status='rejected',
@@ -244,6 +250,19 @@ def report_details(request, report_id):
 
                     report.save()
 
+                    if selected_action == 'return':
+                        Notification.objects.create(
+                            recipient=report.reporter,
+                            report=report,
+                            message=f'Further work is required on your report "{report.title}". Please check the administrator\'s comment.'
+                        )
+
+                    if selected_action == 'resolve':
+                        Notification.objects.create(
+                            recipient=report.reporter,
+                            report=report,
+                            message=f'Your report "{report.title}" has been resolved.'
+                        )
                     ReportUpdate.objects.create(
                         report=report,
                         status=report.status,
