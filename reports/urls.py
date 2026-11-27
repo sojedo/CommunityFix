@@ -25,4 +25,9 @@ urlpatterns = [
         views.notifications,
         name='notifications'
     ),
+    path(
+        'notifications/<int:notification_id>/read/',
+        views.mark_notification_read,
+        name='mark_notification_read'
+    ),
 ]

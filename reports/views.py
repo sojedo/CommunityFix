@@ -277,8 +277,30 @@ def notifications(request):
         recipient=request.user
     )
 
+    unread_count = user_notifications.filter(
+        is_read=False
+    ).count()
+
     return render(
         request,
         'reports/notifications.html',
-        {'notifications': user_notifications}
+        {
+            'notifications': user_notifications,
+            'unread_count': unread_count,
+        }
     )
+
+@login_required
+@require_POST
+def mark_notification_read(request, notification_id):
+
+    notification = get_object_or_404(
+        Notification,
+        id=notification_id,
+        recipient=request.user
+    )
+
+    notification.is_read = True
+    notification.save()
+
+    return redirect('notifications')
